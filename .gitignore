@@ -1,0 +1,14 @@
+# dependencies and build output
+node_modules/
+app/dist/
+app/dist-app/
+# installers live on your computer only
+builds/
+# design mockups
+mockup/
+# local stuff
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*

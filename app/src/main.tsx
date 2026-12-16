@@ -1,0 +1,21 @@
+import { createRoot } from 'react-dom/client'
+import '@fontsource/nunito/500.css'
+import '@fontsource/nunito/700.css'
+import '@fontsource/nunito/800.css'
+import '@fontsource/nunito/900.css'
+import '@fontsource/vt323/400.css'
+import '@fontsource/space-mono/400.css'
+import '@fontsource/space-mono/700.css'
+import '@fontsource/pixelify-sans/500.css'
+import '@fontsource/pixelify-sans/700.css'
+import '@fontsource/cherry-bomb-one/400.css'
+import '@fontsource/lora/600.css'
+import '@fontsource/unifrakturmaguntia/400.css'
+import './styles.css'
+import App, { QuickDump } from './App'
+import { boot } from './store'
+import { loadImages } from './images'
+
+const isQuick = location.hash === '#quick'
+if (isQuick) document.documentElement.classList.add('quick')
+void Promise.all([boot(), loadImages()]).then(() => createRoot(document.getElementById('root')!).render(isQuick ? <QuickDump /> : <App />))
