@@ -5,10 +5,10 @@ import { addDays, ymd, type Priority } from './dates'
  * and splits it into tasks, posts, ideas, groceries, habits and events, picking up dates, times and priorities.
  * Plain rules, no internet: everything stays on this computer.
  */
-export type SortedKind = 'task' | 'post' | 'idea' | 'grocery' | 'habit' | 'event'
+export type SortedKind = 'task' | 'post' | 'blog' | 'idea' | 'grocery' | 'habit' | 'event'
 export type Sorted = { kind: SortedKind; text: string; date?: string; time?: string; priority: Priority }
 
-export const KIND_EMOJI: Record<SortedKind, string> = { task: '🧷', post: '💌', idea: '💡', grocery: '🛒', habit: '🌸', event: '🗓️' }
+export const KIND_EMOJI: Record<SortedKind, string> = { task: '🧷', post: '💌', blog: '✍️', idea: '💡', grocery: '🛒', habit: '🌸', event: '🗓️' }
 
 const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
@@ -80,10 +80,10 @@ export function sortOne(raw: string, now = new Date()): Sorted | null {
   let s = raw.trim().replace(/^[-*·]\s*/, '')
   if (!s) return null
   let kind: SortedKind | null = null
-  const lead = s.match(/^(task|todo|to do|post|idea|grocery|groceries|buy|habit|event|cal|calendar)\s*[:\-]\s*/i)
+  const lead = s.match(/^(task|todo|to do|post|blog|newsletter|idea|grocery|groceries|buy|habit|event|cal|calendar)\s*[:\-]\s*/i)
   if (lead) {
     const w = lead[1].toLowerCase()
-    kind = w.startsWith('task') || w.startsWith('to') ? 'task' : w === 'post' ? 'post' : w === 'idea' ? 'idea'
+    kind = w.startsWith('task') || w.startsWith('to') ? 'task' : w === 'post' ? 'post' : w === 'blog' || w === 'newsletter' ? 'blog' : w === 'idea' ? 'idea'
       : w.startsWith('grocer') || w === 'buy' ? 'grocery' : w === 'habit' ? 'habit' : 'event'
     s = s.slice(lead[0].length)
   }
@@ -91,7 +91,8 @@ export function sortOne(raw: string, now = new Date()): Sorted | null {
   const t = findTime(s); s = t.rest
   const d = findDate(s, now); s = d.rest
   if (!kind) {
-    if (/\?\?\s*$|^(what if|maybe|could|imagine)\b|\bidea\b/i.test(s)) kind = 'idea'
+    if (/^(write|draft|outline)\b.*\b(blog|newsletter|article)\b|\b(blog post|blog idea|newsletter idea)\b/i.test(s)) kind = 'blog'
+    else if (/\?\?\s*$|^(what if|maybe|could|imagine)\b|\bidea\b/i.test(s)) kind = 'idea'
     else if (/^(post|upload|share|film|shoot)\b.*\b(reel|tiktok|story|stories|carousel|post|video|vlog|insta|instagram|youtube|tumblr)\b|^post\b/i.test(s)) kind = 'post'
     else if (/^(buy|get|pick up|grab)\b/i.test(s) && GROCERIES.test(s)) kind = 'grocery'
     else if (/^(buy|grocery)\b/i.test(s)) kind = 'grocery'
@@ -103,6 +104,7 @@ export function sortOne(raw: string, now = new Date()): Sorted | null {
   if (kind === 'grocery') text = text.replace(/^(buy|get|pick up|grab)\s+/i, '')
   if (kind === 'habit') text = text.replace(/\b(every ?day|daily|each day)\b/i, '')
   if (kind === 'post') text = text.replace(/^post\s+(the\s+)?/i, '')
+  if (kind === 'blog') text = text.replace(/^(write|draft|outline)\s+(a\s+|the\s+)?/i, '').replace(/^(blog post|blog idea|newsletter idea)\s*(about|on)?\s*/i, '')
   text = tidy(text)
   if (!text) return null
   return { kind, text, date: d.date, time: t.time, priority: p.priority }

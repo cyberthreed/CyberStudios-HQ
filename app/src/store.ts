@@ -35,6 +35,15 @@ export type Platform = { id: string; name: string; handle: string; link: string;
 export type BrandItem = { id: string; kind: 'color' | 'font' | 'vibe' | 'rule'; value: string; note: string }
 export type Copy = { id: string; title: string; text: string; tag: string }
 
+// ---- Blog ----
+export type BlogKind = 'blog' | 'newsletter' | 'note'
+export type BlogStatus = 'Idea' | 'Outline' | 'Drafting' | 'Editing' | 'Scheduled' | 'Published'
+export type BlogPost = {
+  id: string; title: string; kind: BlogKind; status: BlogStatus; date?: string
+  /** What the post is about, in a line or two. */
+  summary: string; body: string; keyword: string; meta: string; url: string; stars: number; updated: string
+}
+
 // ---- Shop ----
 export type ProductStatus = 'idea' | 'making' | 'listed' | 'sold out' | 'retired'
 export type Product = { id: string; name: string; store: string; price: number; status: ProductStatus; stock?: number; link: string }
@@ -79,6 +88,7 @@ export type Data = {
   customThemes?: ThemeDef[]
   projects: Project[]; features: Feature[]; bugs: Bug[]; sprints: Sprint[]; team: Mate[]
   platforms: Platform[]; brand: BrandItem[]; copies: Copy[]
+  blog: BlogPost[]
   products: Product[]; stores: Store[]; clients: Client[]; invoices: Invoice[]; okrs: Okr[]
   money: Money[]; budgets: Budget[]; currency: string
   periods: string[]; cycle: Record<string, CycleDay>; cycleLength: number; periodLength: number
@@ -94,6 +104,7 @@ export const blank = (): Data => ({
   water: {}, waterGoal: 8, mood: {}, dumpDraft: '',
   projects: [], features: [], bugs: [], sprints: [], team: [],
   platforms: [], brand: [], copies: [],
+  blog: [],
   products: [], stores: [], clients: [], invoices: [], okrs: [],
   money: [], budgets: [], currency: '$',
   periods: [], cycle: {}, cycleLength: 28, periodLength: 5,

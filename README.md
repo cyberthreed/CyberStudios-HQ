@@ -27,7 +27,7 @@
 
 Somewhere between your notes app, your calendar, your budget spreadsheet and the seventeen sticky notes on your monitor, your brain is trying to keep track of everything.
 
-HQ puts it in one place. Type a messy thought, and HQ sorts it into tasks, posts, ideas, groceries, habits and events. Then dress the whole thing up in any look you like.
+HQ puts it in one place. Type a messy thought, and HQ sorts it into tasks, posts, blog ideas, groceries, habits and events. Then dress the whole thing up in any look you like.
 
 No account. No cloud. No subscription.
 
@@ -63,6 +63,7 @@ No account. No cloud. No subscription.
 | 🚀 | **Upcoming Releases** | Countdowns to every drop. |
 | 💡 | **Idea Bank** | Tags, stars, statuses and review dates. |
 | 💌 | **Social Studio** | Posting diary, idea jar, postbox, platforms, brand wardrobe and a copy library. |
+| ✍️ | **Blog & Newsletter** | Its own idea page, a pipeline from outline to published, and a writing desk with word count, read time, keywords and meta descriptions. |
 | 🍓 | **Shop & Products** | Products, stores, clients, invoices, OKRs, meetings and a content calendar. |
 | 💸 | **Money** | Personal budget, studio money and side-hustle income, month by month. |
 | 🌸 | **Routines & Habits** | Daily ticks, streaks and a 4-week heatmap. |

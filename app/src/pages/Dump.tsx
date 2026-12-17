@@ -5,7 +5,7 @@ import { niceDate, niceTime, update, useData } from '../store'
 import { Card, Page, Pri } from '../ui'
 
 const KINDS = Object.keys(KIND_EMOJI) as SortedKind[]
-const WHERE: Record<SortedKind, string> = { task: 'Tasks', post: 'Social Studio', idea: 'Idea Bank', grocery: 'groceries', habit: 'Routines', event: 'Calendar' }
+const WHERE: Record<SortedKind, string> = { task: 'Tasks', post: 'Social Studio', blog: 'Blog & Newsletter', idea: 'Idea Bank', grocery: 'groceries', habit: 'Routines', event: 'Calendar' }
 
 /** The brain dump box: type (or talk with Win+H), see how HQ sorted it, fix anything, then file it all. */
 export function DumpBox({ big, onToast }: { big?: boolean; onToast: (s: string) => void }) {

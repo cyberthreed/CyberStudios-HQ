@@ -339,8 +339,8 @@ html.quick body::before { display: none; }
 .notes-list button { display: block; width: 100%; text-align: left; padding: 8px 10px; border-radius: var(--r-sm); margin-bottom: 4px; color: var(--ink); }
 .notes-list button.on { background: var(--chip); outline: 1px solid var(--line); }
 .notes-list small { display: block; color: var(--muted); font-size: 11px; }
-.page-editor input { width: 100%; border: 0; background: none; outline: 0; font: var(--hweight) calc(22px * var(--hscale)) var(--hfont); color: var(--head); margin-bottom: 8px; }
-.page-editor textarea { width: 100%; min-height: 420px; resize: vertical; border: 1px dashed var(--edge); border-radius: var(--r-sm); background: var(--field); padding: 14px; outline: 0; font: inherit; line-height: 1.6; color: var(--ink); }
+.page-editor > input { width: 100%; border: 0; background: none; outline: 0; font: var(--hweight) calc(22px * var(--hscale)) var(--hfont); color: var(--head); margin-bottom: 8px; }
+.page-editor > textarea:not(.field) { width: 100%; min-height: 420px; resize: vertical; border: 1px dashed var(--edge); border-radius: var(--r-sm); background: var(--field); padding: 14px; outline: 0; font: inherit; line-height: 1.6; color: var(--ink); }
 .journal textarea { width: 100%; min-height: 300px; resize: vertical; border: 1px dashed var(--edge); border-radius: var(--r-sm); background: var(--field); padding: 14px; outline: 0; font: inherit; line-height: 1.7; color: var(--ink); }
 .copy { padding: 12px; border-radius: var(--r-sm); background: var(--chip); border: 1px solid var(--line); }
 .copy textarea { width: 100%; min-height: 80px; resize: vertical; border: 0; background: none; outline: 0; font: inherit; font-size: 13px; color: var(--ink); }

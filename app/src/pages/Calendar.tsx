@@ -3,12 +3,13 @@ import { addDays, niceTime, parseYmd, todayKey, uid, update, useData, ymd, type 
 import { Card, Page } from '../ui'
 
 /** Everything that lands on a day: events, tasks with a due date, releases and scheduled posts. */
-export type DayItem = { id: string; title: string; kind: Kind | 'task'; time?: string; done?: boolean; from: 'event' | 'task' | 'release' | 'post' }
+export type DayItem = { id: string; title: string; kind: Kind | 'task'; time?: string; done?: boolean; from: 'event' | 'task' | 'release' | 'post' | 'blog' }
 export function itemsOn(d: Data, date: string): DayItem[] {
   const out: DayItem[] = [
     ...d.events.filter(e => e.date === date).map(e => ({ id: e.id, title: e.title, kind: e.kind, time: e.time, from: 'event' as const })),
     ...d.releases.filter(r => r.date === date).map(r => ({ id: r.id, title: r.name, kind: 'release' as const, done: r.done, from: 'release' as const })),
     ...d.posts.filter(p => p.date === date).map(p => ({ id: p.id, title: p.title, kind: 'social' as const, time: p.time, done: p.status === 'Published', from: 'post' as const })),
+    ...d.blog.filter(p => p.date === date).map(p => ({ id: p.id, title: '✍️ ' + p.title, kind: 'social' as const, done: p.status === 'Published', from: 'blog' as const })),
     ...d.tasks.filter(t => t.due === date).map(t => ({ id: t.id, title: t.title, kind: 'task' as const, time: t.time, done: t.done, from: 'task' as const })),
   ]
   return out.sort((a, b) => (a.time || '99').localeCompare(b.time || '99'))
@@ -65,6 +66,7 @@ export default function Calendar() {
     if (i.from === 'event') x.events = x.events.filter(e => e.id !== i.id)
     if (i.from === 'task') { const t = x.tasks.find(t => t.id === i.id); if (t) t.due = undefined }
     if (i.from === 'post') { const p = x.posts.find(p => p.id === i.id); if (p) p.date = undefined }
+    if (i.from === 'blog') { const p = x.blog.find(p => p.id === i.id); if (p) p.date = undefined }
     if (i.from === 'release') { const r = x.releases.find(r => r.id === i.id); if (r) r.date = undefined }
   })
 

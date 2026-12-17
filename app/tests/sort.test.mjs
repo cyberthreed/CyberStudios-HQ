@@ -31,3 +31,10 @@ test('short day words are not dates', () => {
   const [a] = sortDump('buy sun screen', tue)
   assert.equal(a.date, undefined); assert.equal(a.text, 'sun screen')
 })
+
+test('blog ideas go to the Blog room, not Social Studio', () => {
+  const s = sortDump('write a blog post about the new release friday, blog: behind the scenes diary, newsletter: monthly digest, post the skin reel tomorrow', tue)
+  assert.deepEqual(s.map(x => x.kind), ['blog', 'blog', 'blog', 'post'])
+  assert.equal(s[0].text, 'the new release'); assert.equal(s[0].date, '2026-12-18')
+  assert.equal(s[1].text, 'behind the scenes diary')
+})

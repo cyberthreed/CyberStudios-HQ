@@ -17,6 +17,7 @@ import Today, { FocusCard } from './pages/Today'
 import Projects from './pages/Projects'
 import Dev from './pages/Dev'
 import Social from './pages/Social'
+import Blog from './pages/Blog'
 import Shop from './pages/Shop'
 import Money from './pages/Money'
 import Cycle from './pages/Cycle'
@@ -38,6 +39,7 @@ const NAV: (NavItem | string)[] = [
   { id: 'releases', emoji: '🚀', label: 'Upcoming Releases' },
   { id: 'ideas', emoji: '💡', label: 'Idea Bank' },
   { id: 'social', emoji: '💌', label: 'Social Studio' },
+  { id: 'blog', emoji: '✍️', label: 'Blog & Newsletter' },
   { id: 'shop', emoji: '🍓', label: 'Shop & Products' },
   { id: 'money', emoji: '💸', label: 'Money' },
   'me',
@@ -130,7 +132,8 @@ export default function App() {
       {page === 'projects' && <Projects go={go} />}
       {page === 'dev' && <Dev />}
       {page === 'social' && <Social onToast={setToast} />}
-      {page === 'shop' && <Shop go={go} />}
+      {page === 'blog' && <Blog onToast={setToast} />}
+      {page === 'shop' &&<Shop go={go} />}
       {page === 'money' && <Money />}
       {page === 'cycle' && <Cycle />}
       {page === 'books' && <Books go={go} />}
