@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react'
-import { daysUntil, niceDate, parseYmd, rows, todayKey, uid, useData, type Bug, type BugSeverity, type BugStatus, type Feature, type FeatureStatus, type Mate, type Priority } from '../store'
+import { daysUntil, niceDate, parseYmd, rows, todayKey, uid, useData, type Bug, type BugSeverity, type BugStatus, type Feature, type FeatureStatus, type Mate } from '../store'
 import Briefs from './Briefs'
-import { AddLine, Card, Page, Pri, PRIORITIES, Sheet, Tabs, useTab, type Col } from '../ui'
+import { openRecord } from '../record'
+import { AddLine, Card, Page, Pri, Sheet, Tabs, useTab, type Col } from '../ui'
 
 const LANES: [FeatureStatus, string][] = [['backlog', '📥 backlog'], ['planned', '📝 planned'], ['doing', '🛠️ doing'], ['done', '✅ done']]
 const SEVERITIES: BugSeverity[] = ['critical', 'high', 'medium', 'low']
@@ -31,21 +32,20 @@ export default function Dev() {
           cols={[{ key: 'title', label: 'bug', width: '30%' }, { key: 'project', label: 'project', type: 'select', options: projOpts },
             { key: 'severity', label: 'how bad', type: 'select', options: SEVERITIES }, { key: 'status', label: 'status', type: 'select', options: BUG_STATUSES },
             { key: 'found', label: 'found', type: 'date' }, { key: 'notes', label: 'steps / notes', type: 'long', width: '26%' }] as Col<Bug>[]}
-          onSet={(id, p) => rows.set('bugs', id, p)} onRemove={id => rows.remove('bugs', id)} empty="no bugs logged. suspicious… 👀" />
+          onOpen={id => openRecord('bugs', id)} onSet={(id, p) => rows.set('bugs', id, p)} onRemove={id => rows.remove('bugs', id)} empty="no bugs logged. suspicious… 👀" />
       </Card></div>}
     {tab === 'sprints' && <Sprints />}
     {tab === 'briefs' && <Briefs project={project} pick={pick} />}
     {tab === 'team' && <div className="grid"><Card className="s12" title="🤝 team & partners">
       <AddLine placeholder="name of a teammate, partner or collaborator…" onAdd={name => rows.add('team', { id: uid(), name, role: '', contact: '', notes: '' }, false)} />
       <Sheet<Mate> rows={d.team} cols={[{ key: 'name', label: 'name' }, { key: 'role', label: 'role', placeholder: 'art, code, music…' }, { key: 'contact', label: 'contact', placeholder: 'discord, email…' }, { key: 'notes', label: 'notes', type: 'long', width: '35%' }]}
-        onSet={(id, p) => rows.set('team', id, p)} onRemove={id => rows.remove('team', id)} empty="nobody added yet" />
+        onOpen={id => openRecord('team', id)} onSet={(id, p) => rows.set('team', id, p)} onRemove={id => rows.remove('team', id)} empty="nobody added yet" />
     </Card></div>}
   </Page>
 }
 
 function Features({ project, pick, inProj, projOpts }: { project: string; pick: ReactNode; inProj: <T extends { project?: string }>(l: T[]) => T[]; projOpts: [string, string][] }) {
   const d = useData()
-  const [open, setOpen] = useState<string | null>(null)
   const list = inProj(d.features)
   const pname = (id?: string) => d.projects.find(p => p.id === id)
   const move = (f: Feature, dir: number) => { const i = LANES.findIndex(l => l[0] === f.status) + dir; if (LANES[i]) rows.set('features', f.id, { status: LANES[i][0] }) }
@@ -54,18 +54,11 @@ function Features({ project, pick, inProj, projOpts }: { project: string; pick: 
     <div className="board">{LANES.map(([k, label]) => {
       const lane = list.filter(f => f.status === k)
       return <div key={k} className="lane"><h3>{label}<span>{lane.length}</span></h3>
-        {lane.map(f => open === f.id ? <div key={f.id} className="chipcard">
-          <input className="field" style={{ width: '100%', fontWeight: 800 }} defaultValue={f.title} onBlur={e => e.target.value.trim() && rows.set('features', f.id, { title: e.target.value.trim() })} aria-label="Feature" />
-          <select className="field" style={{ width: '100%', marginTop: 6 }} value={f.project || ''} onChange={e => rows.set('features', f.id, { project: e.target.value || undefined })} aria-label="Project">{projOpts.map(o => <option key={o[0]} value={o[0]}>{o[1]}</option>)}</select>
-          <select className="field" style={{ width: '100%', marginTop: 6 }} value={f.priority} onChange={e => rows.set('features', f.id, { priority: e.target.value as Priority })} aria-label="Priority">{PRIORITIES.map(p => <option key={p} value={p}>{p || 'no priority'}</option>)}</select>
-          <select className="field" style={{ width: '100%', marginTop: 6 }} value={f.sprint || ''} onChange={e => rows.set('features', f.id, { sprint: e.target.value || undefined })} aria-label="Sprint">
-            <option value="">no sprint</option>{d.sprints.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
-          <div className="row" style={{ marginTop: 6 }}><button className="link" onClick={() => rows.remove('features', f.id)}>delete</button><div className="grow" /><button className="btn" onClick={() => setOpen(null)}>done</button></div>
-        </div> : <div key={f.id} className="chipcard" onDoubleClick={() => setOpen(f.id)}>
+        {lane.map(f => <div key={f.id} className="chipcard clicky" onClick={() => openRecord('features', f.id)}>
           <b>{f.title}</b>
           <div className="row">{pname(f.project) && <span className="scope">{pname(f.project)!.emoji} {pname(f.project)!.name}</span>}<Pri p={f.priority} />
             {f.sprint && <span className="pill">🏁 {d.sprints.find(s => s.id === f.sprint)?.name}</span>}
-            <span className="moves"><button aria-label="Edit" onClick={() => setOpen(f.id)}>✎</button>
+            <span className="moves" onClick={e => e.stopPropagation()}>
               {k !== 'backlog' && <button aria-label="Move back" onClick={() => move(f, -1)}>←</button>}
               {k !== 'done' && <button aria-label="Move forward" onClick={() => move(f, 1)}>→</button>}</span></div>
         </div>)}
@@ -95,12 +88,13 @@ function Sprints() {
             <input className="field" type="date" value={s.start} onChange={e => e.target.value && rows.set('sprints', s.id, { start: e.target.value })} aria-label="Start" />
             <span className="scope">to</span>
             <input className="field" type="date" value={s.end} onChange={e => e.target.value && rows.set('sprints', s.id, { end: e.target.value })} aria-label="End" />
+            <button className="btn ghost" onClick={() => openRecord('sprints', s.id)}>⤢ open</button>
             <span className="pill">{now ? `now · ${daysUntil(s.end)} days left` : s.end < today ? 'finished' : 'starts ' + niceDate(s.start)}</span>
             <button className="x" aria-label="Remove sprint" onClick={() => { if (confirm(`Remove “${s.name}”?`)) rows.remove('sprints', s.id) }}>✕</button>
           </div>
           <input className="field" style={{ width: '100%', marginTop: 8 }} defaultValue={s.goal} placeholder="sprint goal: what does done look like?" onBlur={e => rows.set('sprints', s.id, { goal: e.target.value })} aria-label="Goal" />
           <div className="hbar"><span>{done} of {f.length} features</span><div className="bar"><i style={{ width: f.length ? (done / f.length) * 100 + '%' : 0 }} /></div><em>{f.length ? Math.round((done / f.length) * 100) : 0}%</em></div>
-          {f.length === 0 && <p className="scope">add features to this sprint with ✎ on the features board</p>}
+          {f.length === 0 && <p className="scope">open a feature and pick this sprint to add it</p>}
         </div>
       }) : <p className="empty">no sprints yet</p>}
     </Card>

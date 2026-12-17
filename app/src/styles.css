@@ -370,3 +370,43 @@ html.quick body::before { display: none; }
 .md-table table { border-collapse: collapse; width: 100%; font-size: 13px; }
 .md-table th, .md-table td { border-bottom: 1px solid var(--edge); padding: 5px 8px; text-align: left; vertical-align: top; }
 .md-table th { color: var(--muted); font-weight: 900; }
+
+/* ---- Full pages (every row opens as its own page, like Notion) ---- */
+.record { max-width: 880px; margin: 4px auto 40px; padding: 26px 48px 40px; background: var(--panel); border: var(--card-border); border-radius: var(--r); box-shadow: var(--card-shadow); backdrop-filter: var(--blur); }
+.crumbs { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); margin-bottom: 22px; flex-wrap: wrap; }
+.crumbs .here { color: var(--ink); font-weight: 700; max-width: 40ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rec-icon { font-size: 54px; line-height: 1; margin-bottom: 10px; }
+.rec-title { width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font-family: var(--hfont); font-weight: var(--hweight); font-size: calc(32px * var(--hscale, 1)); padding: 0; margin-bottom: 16px; resize: none; overflow: hidden; line-height: 1.15; display: block; }
+.rec-title::placeholder { color: var(--muted); opacity: .6; }
+.rec-props { display: grid; gap: 2px; margin-bottom: 10px; }
+.rec-prop { display: grid; grid-template-columns: 160px 1fr; align-items: center; min-height: 34px; border-radius: var(--r-sm); padding: 0 6px; }
+.rec-prop:hover { background: var(--chip); }
+.rec-prop > label { color: var(--muted); font-size: 13px; }
+.rec-prop .field { border-color: transparent; background: transparent; width: 100%; max-width: 420px; }
+.rec-prop .field:hover, .rec-prop .field:focus { border-color: var(--edge); background: var(--field); }
+.rec-prop textarea.field { resize: vertical; min-height: 34px; max-width: 100%; }
+.rec-extra { margin: 6px 0 4px; display: grid; gap: 10px; }
+.rec-section { padding: 10px 12px; border-radius: var(--r-sm); background: var(--chip); border: 1px solid var(--line); }
+.rec-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.rec-link { display: block; text-align: left; margin: 3px 0; font-size: 13px; }
+.rec-rule { border: 0; border-top: 1px solid var(--line); margin: 14px 0 18px; }
+.rec-body { width: 100%; min-height: 50vh; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 15px; line-height: 1.65; resize: none; overflow: hidden; padding: 0; }
+.rec-body::placeholder { color: var(--muted); opacity: .7; }
+.rec-read { font-size: 15px; line-height: 1.65; }
+.rec-foot { margin-top: 24px; text-align: right; }
+@media (max-width: 700px) { .record { padding: 18px 18px 30px; } .rec-prop { grid-template-columns: 110px 1fr; } }
+
+/* lists that open pages */
+.rec-list { display: grid; gap: 8px; }
+.rec-item { display: block; width: 100%; text-align: left; padding: 12px 14px; border-radius: var(--r-sm); background: var(--chip); border: 1px solid var(--line); cursor: pointer; }
+.rec-item:hover, .clicky:hover { border-color: var(--accent); }
+.rec-item b { display: block; font-size: 14px; }
+.rec-item small { color: var(--muted); font-size: 11.5px; }
+.rec-item p { margin: 6px 0 0; font-size: 12.5px; color: var(--ink); opacity: .85; white-space: pre-wrap; }
+.clicky { cursor: pointer; }
+.chipcard.clicky:hover { outline: 1px solid var(--accent); }
+.open-btn { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--edge); background: var(--field); color: var(--muted); cursor: pointer; opacity: 0; transition: opacity .15s; white-space: nowrap; }
+tr:hover .open-btn, .task:hover .open-btn, .open-btn:focus { opacity: 1; }
+.sheet td.has-open { position: relative; }
+.sheet td.has-open .open-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
+.rec-prop textarea { field-sizing: content; min-height: 1.6em; max-height: none; height: auto; resize: none; overflow: hidden; white-space: pre-wrap; }

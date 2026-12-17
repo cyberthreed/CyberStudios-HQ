@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { daysUntil, niceDate, niceTime, todayKey, update, type Priority, type Task } from './store'
+import { openRecord } from './record'
 
 export const PRIORITIES: Priority[] = ['Very High', 'High', 'Moderate', 'Low', '']
 const PRI_CLASS: Record<string, string> = { 'Very High': 'p-vh', High: 'p-h', Moderate: 'p-m', Low: 'p-l' }
@@ -34,6 +35,7 @@ export function TaskRow({ t, showScope }: { t: Task; showScope?: boolean }) {
       {showScope && t.scope && <span className="scope">{t.scope}</span>}
       {t.due && <span className={'due' + (late ? ' late' : '')}>{t.due === todayKey() && t.time ? niceTime(t.time) : niceDate(t.due) + (t.time ? ' ' + niceTime(t.time) : '')}</span>}
       <Pri p={t.priority} />
+      <button className="open-btn" title="Open as a page" onClick={() => openRecord('tasks', t.id)}>⤢ open</button>
       <button className="x" title="Remove" aria-label="Remove task" onClick={() => update(d => { d.tasks = d.tasks.filter(y => y.id !== t.id) })}>✕</button>
     </div>
   </div>
@@ -54,16 +56,27 @@ export type Col<T> = {
 }
 
 /** A spreadsheet-ish list: every cell can be edited in place, ✕ removes a row. */
-export function Sheet<T extends { id: string }>({ rows, cols, onSet, onRemove, empty = 'nothing here yet', rowClass }: {
+export function Sheet<T extends { id: string }>({ rows, cols, onSet, onRemove, empty = 'nothing here yet', rowClass, onOpen }: {
   rows: T[]; cols: Col<T>[]; onSet: (id: string, patch: Partial<T>) => void; onRemove?: (id: string) => void; empty?: string; rowClass?: (r: T) => string
+  /** Adds an "open" button on each row that opens it as its own page. */
+  onOpen?: (id: string) => void
 }) {
   if (!rows.length) return <p className="empty">{empty}</p>
-  const cell = (r: T, c: Col<T>) => {
+  const cell = (r: T, c: Col<T>) => <Field row={r} col={c} onSet={onSet} />
+  return <div className="sheet-wrap"><table className="sheet">
+    <thead><tr>{cols.map(c => <th key={c.key} style={{ width: c.width }}>{c.label}</th>)}{onRemove && <th style={{ width: 28 }} />}</tr></thead>
+    <tbody>{rows.map(r => <tr key={r.id} className={rowClass?.(r)}>{cols.map((c, i) => <td key={c.key} className={i === 0 && onOpen ? 'has-open' : undefined}>{cell(r, c)}{i === 0 && onOpen && <button className="open-btn" title="Open as a page" onClick={() => onOpen(r.id)}>⤢ open</button>}</td>)}
+      {onRemove && <td><button className="x" aria-label="Remove" onClick={() => onRemove(r.id)}>✕</button></td>}</tr>)}</tbody>
+  </table></div>
+}
+
+/** One editable value: the same editors the sheets use, also used on full pages. */
+export function Field<T extends { id: string }>({ row: r, col: c, onSet }: { row: T; col: Col<T>; onSet: (id: string, patch: Partial<T>) => void }) {
     const v = r[c.key] as unknown
     const put = (x: unknown) => onSet(r.id, { [c.key]: x } as Partial<T>)
     switch (c.type) {
       case 'check': return <input type="checkbox" checked={!!v} onChange={e => put(e.target.checked)} aria-label={c.label} />
-      case 'select': return <select className="field" value={String(v ?? '')} onChange={e => put(e.target.value || undefined)} aria-label={c.label}>
+      case 'select': return <select className="field" value={String(v ?? '')} onChange={e => put(typeof v === 'number' ? Number(e.target.value) : e.target.value || undefined)} aria-label={c.label}>
         {(c.options || []).map(o => Array.isArray(o) ? <option key={o[0]} value={o[0]}>{o[1]}</option> : <option key={o}>{o}</option>)}</select>
       case 'date': return <input className="field" type="date" value={String(v ?? '')} onChange={e => put(e.target.value || undefined)} aria-label={c.label} />
       case 'color': return <input type="color" value={String(v || '#ff8fc8')} onChange={e => put(e.target.value)} aria-label={c.label} />
@@ -76,12 +89,6 @@ export function Sheet<T extends { id: string }>({ rows, cols, onSet, onRemove, e
         onKeyDown={e => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} aria-label={c.label} />
     }
   }
-  return <div className="sheet-wrap"><table className="sheet">
-    <thead><tr>{cols.map(c => <th key={c.key} style={{ width: c.width }}>{c.label}</th>)}{onRemove && <th style={{ width: 28 }} />}</tr></thead>
-    <tbody>{rows.map(r => <tr key={r.id} className={rowClass?.(r)}>{cols.map(c => <td key={c.key}>{cell(r, c)}</td>)}
-      {onRemove && <td><button className="x" aria-label="Remove" onClick={() => onRemove(r.id)}>✕</button></td>}</tr>)}</tbody>
-  </table></div>
-}
 
 /** A one-line “type and press Enter” box for adding things. */
 export function AddLine({ placeholder, onAdd, children }: { placeholder: string; onAdd: (text: string) => void; children?: ReactNode }) {

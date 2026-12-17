@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { niceDate, rows, todayKey, uid, useData, type Note } from '../store'
 import { Card, Page, Tabs, useTab } from '../ui'
+import { openRecord } from '../record'
 
 const COLORS = ['#fff3a6', '#ffd1e8', '#cdeaff', '#d6f5d6', '#e5d6ff', '#ffe0c2', '#ffffff']
 const TEMPLATES: { emoji: string; title: string; body: string; color: string }[] = [
@@ -31,7 +32,7 @@ export default function Notes() {
         {sorted(d.notes.filter(n => n.sticky && match(n))).length ? <div className="sticky-grid">{sorted(d.notes.filter(n => n.sticky && match(n))).map(n => <StickyNote key={n.id} n={n} />)}</div>
           : <p className="empty">{q ? 'nothing matches' : 'no sticky notes yet. Grab a template ↑'}</p>}
       </Card>
-    </div> : <Pages notes={sorted(d.notes.filter(n => !n.sticky && match(n)))} add={() => add({ title: 'untitled', sticky: false })} />}
+    </div> : <Pages notes={sorted(d.notes.filter(n => !n.sticky && match(n)))} add={() => openRecord('notes', add({ title: 'untitled', sticky: false }))} />}
   </Page>
 }
 
@@ -45,33 +46,18 @@ function StickyNote({ n }: { n: Note }) {
       <div className="swatches">{COLORS.map(c => <button key={c} style={{ background: c }} aria-label="Color" onClick={() => rows.set('notes', n.id, { color: c })} />)}</div>
       <span className="grow" />
       <button onClick={() => rows.set('notes', n.id, { pinned: !n.pinned })} title={n.pinned ? 'Unpin' : 'Pin to the top'}>{n.pinned ? '📌' : '📍'}</button>
+      <button onClick={() => openRecord('notes', n.id)} title="Open as a page">⤢</button>
       <button onClick={() => rows.set('notes', n.id, { sticky: false })} title="Turn into a page">📄</button>
       <button onClick={() => { if (!n.body.trim() || confirm('Delete this note?')) rows.remove('notes', n.id) }} title="Delete">🗑️</button>
     </div>
   </div>
 }
 
-function Pages({ notes, add }: { notes: Note[]; add: () => string }) {
-  const [open, setOpen] = useState<string | null>(notes[0]?.id || null)
-  const cur = notes.find(n => n.id === open) || notes[0]
-  return <div className="grid"><Card className="s12" title="📄 pages">
-    <div className="notes-split">
-      <div className="notes-list">
-        <button className="btn" style={{ width: '100%', marginBottom: 8, textAlign: 'center' }} onClick={() => setOpen(add())}>+ new page</button>
-        {notes.map(n => <button key={n.id} className={cur?.id === n.id ? 'on' : ''} onClick={() => setOpen(n.id)}>
-          {n.pinned && '📌 '}<b>{n.title || 'untitled'}</b><small>{niceDate(n.updated.slice(0, 10) || todayKey())}</small></button>)}
-        {!notes.length && <p className="empty">no pages yet</p>}
-      </div>
-      {cur ? <div className="page-editor" key={cur.id}>
-        <input defaultValue={cur.title} placeholder="untitled" onBlur={e => e.target.value !== cur.title && save(cur.id, { title: e.target.value })} aria-label="Title" />
-        <textarea defaultValue={cur.body} placeholder="start writing…" onBlur={e => e.target.value !== cur.body && save(cur.id, { body: e.target.value })} aria-label="Page" />
-        <div className="row" style={{ marginTop: 8 }}>
-          <button className="btn ghost" onClick={() => rows.set('notes', cur.id, { pinned: !cur.pinned })}>{cur.pinned ? 'unpin' : '📌 pin'}</button>
-          <button className="btn ghost" onClick={() => rows.set('notes', cur.id, { sticky: true })}>make it a sticky note</button>
-          <div className="grow" />
-          <button className="btn ghost" onClick={() => { if (confirm(`Delete “${cur.title || 'untitled'}”?`)) rows.remove('notes', cur.id) }}>delete</button>
-        </div>
-      </div> : <p className="empty">pick or make a page</p>}
-    </div>
+function Pages({ notes, add }: { notes: Note[]; add: () => void }) {
+  return <div className="grid"><Card className="s12" title="📄 pages" extra={<button className="btn" style={{ marginLeft: 'auto' }} onClick={add}>+ new page</button>}>
+    {notes.length ? <div className="rec-list">{notes.map(n => <button key={n.id} className="rec-item" onClick={() => openRecord('notes', n.id)}>
+      <b>{n.pinned && '📌 '}{n.title || 'untitled'}</b><small>edited {niceDate(n.updated.slice(0, 10) || todayKey())}</small>
+      {n.body && <p>{n.body.slice(0, 200)}{n.body.length > 200 ? '…' : ''}</p>}
+    </button>)}</div> : <p className="empty">no pages yet</p>}
   </Card></div>
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { niceDate, rows, todayKey, uid, update, useData, type BookStatus, type Reading } from '../store'
 import { Card, Page } from '../ui'
+import { openRecord } from '../record'
 
 const READ_HABIT = /read|book|pages/i
 
@@ -63,14 +64,14 @@ export default function Books({ go }: { go: (p: string) => void }) {
         {by('reading').length ? <div className="tiles">{by('reading').map(b => <BookTile key={b.id} b={b} goal={d.pagesGoal} />)}</div> : <p className="empty">not reading anything right now</p>}
       </Card>
       <Card className="s6" title="🔖 want to read" extra={<small>{by('want to read').length}</small>}>
-        {by('want to read').map(b => <div key={b.id} className="rel"><div className="grow"><b>{b.title}</b><br /><span className="scope">{b.author}{b.pages ? ` · ${b.pages} pages` : ''}</span></div>
+        {by('want to read').map(b => <div key={b.id} className="rel"><div className="grow clicky" onClick={() => openRecord('books', b.id)}><b>{b.title}</b><br /><span className="scope">{b.author}{b.pages ? ` · ${b.pages} pages` : ''}</span></div>
           <button className="btn ghost" onClick={() => rows.set('books', b.id, { status: 'reading', started: todayKey() })}>start</button>
           <button className="x" aria-label="Remove" onClick={() => rows.remove('books', b.id)}>✕</button></div>)}
         {!by('want to read').length && <p className="empty">your list is empty</p>}
       </Card>
       <Card className="s6" title="✅ finished" extra={<small>{by('finished').length}</small>}>
         {[...by('finished'), ...by('dropped')].sort((a, b) => (b.finished || '').localeCompare(a.finished || '')).map(b => <div key={b.id} className="rel" style={b.status === 'dropped' ? { opacity: .55 } : undefined}>
-          <div className="grow"><b>{b.title}</b><br /><span className="scope">{b.author}{b.status === 'dropped' ? ' · dropped' : b.finished ? ' · ' + niceDate(b.finished) : ''}</span></div>
+          <div className="grow clicky" onClick={() => openRecord('books', b.id)}><b>{b.title}</b><br /><span className="scope">{b.author}{b.status === 'dropped' ? ' · dropped' : b.finished ? ' · ' + niceDate(b.finished) : ''}</span></div>
           <Rating n={b.rating} set={n => rows.set('books', b.id, { rating: n })} />
           <button className="x" aria-label="Remove" onClick={() => rows.remove('books', b.id)}>✕</button></div>)}
         {!by('finished').length && !by('dropped').length && <p className="empty">nothing finished yet</p>}
@@ -85,7 +86,7 @@ function BookTile({ b, goal }: { b: Reading; goal: number }) {
   const pct = b.pages ? Math.round((b.page / b.pages) * 100) : 0
   const log = () => { const v = Number(n); if (v) { logPages(b, v, goal); setN('') } }
   return <div className="ptile">
-    <b>{b.title}</b><span className="scope">{b.author}</span>
+    <b className="clicky" onClick={() => openRecord('books', b.id)}>{b.title}</b><span className="scope">{b.author}</span>
     <div className="hbar"><span style={{ width: 'auto' }}>p. {b.page}{b.pages ? ` / ${b.pages}` : ''}</span><div className="bar"><i style={{ width: pct + '%' }} /></div><em style={{ width: 40 }}>{pct}%</em></div>
     <div className="row">
       <input className="field" style={{ width: 80 }} type="number" placeholder="pages" value={n} onChange={e => setN(e.target.value)} onKeyDown={e => e.key === 'Enter' && log()} aria-label="Pages read" />

@@ -41,6 +41,7 @@ No account. No cloud. No subscription.
 |---|---|---|
 | 💭 | **Brain Dump** | Type everything at once. HQ splits it up and picks out dates, times and priorities (“friday 3pm !high”). |
 | ⌨️ | **Quick Dump** | Press **Ctrl+Space** from anywhere to drop a thought in without opening the app. |
+| 📄 | **Everything is a page** | Click any task, idea, feature, brief, post or project and it opens as its own full page: a big title, editable details and room to write, like Notion. |
 | 🏠 | **Today** | Tasks due today, water, routines, releases, the week ahead, ideas and your mood on one screen. |
 | 🎨 | **26 themes** | Sweet pastels, glossy aero, dark and dreamy, goth and scene, retro web and OS looks. |
 | 🖌️ | **Theme Studio** | Build your own theme with your own pictures, GIFs, stickers, fonts and patterns. |

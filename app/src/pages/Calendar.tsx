@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { addDays, niceTime, parseYmd, todayKey, uid, update, useData, ymd, type Data, type Kind } from '../store'
 import { Card, Page } from '../ui'
+import { openRecord } from '../record'
 
 /** Everything that lands on a day: events, tasks with a due date, releases and scheduled posts. */
 export type DayItem = { id: string; title: string; kind: Kind | 'task'; time?: string; done?: boolean; from: 'event' | 'task' | 'release' | 'post' | 'blog' }
@@ -95,7 +96,7 @@ export default function Calendar() {
         </div>
         {items.length ? items.map(i => <div key={i.from + i.id} className="task">
           <span className={'ev ' + i.kind} style={{ width: 10, height: 10, padding: 0, margin: 0, flex: 'none' }} />
-          <span className="t-title">{i.title}</span>
+          <span className="t-title clicky" onClick={() => openRecord(({ event: 'events', task: 'tasks', release: 'releases', post: 'posts', blog: 'blog' } as const)[i.from], i.id)}>{i.title}</span>
           <span className="due">{niceTime(i.time)}{i.from !== 'event' && ' · ' + i.from}</span>
           <button className="x" title={i.from === 'event' ? 'Remove' : 'Take off the calendar'} onClick={() => remove(i)}>✕</button>
         </div>) : <p className="empty">nothing planned ♡</p>}

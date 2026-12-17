@@ -25,6 +25,7 @@ import Books from './pages/Books'
 import Journal from './pages/Journal'
 import Notes from './pages/Notes'
 import { Card, Page } from './ui'
+import { closeRecord, RecordPage, SPECS, useOpenRecord } from './record'
 
 type NavItem = { id: string; emoji: string; label: string; soon?: string[] }
 const NAV: (NavItem | string)[] = [
@@ -63,7 +64,8 @@ export default function App() {
   const [page, setPage] = useState(() => { try { return sessionStorage.getItem('hq-page') || 'today' } catch { return 'today' } })
   const [toast, setToast] = useState('')
   const [quick, setQuick] = useState('')
-  const go = (p: string) => { setPage(p); try { sessionStorage.setItem('hq-page', p) } catch { /* fine */ } }
+  const rec = useOpenRecord()
+  const go = (p: string) => { closeRecord(); setPage(p); try { sessionStorage.setItem('hq-page', p) } catch { /* fine */ } }
 
   const [draft, setDraft] = useState<ThemeDef | null>(null)
   const imgV = useImages()
@@ -96,6 +98,7 @@ export default function App() {
     dump: d.dumpDraft.trim() ? sortDump(d.dumpDraft).length : 0,
   }
   const cur = items.find(i => i.id === page) || items[0]
+  const showRec = !!rec && !!SPECS[rec.list] && (d[rec.list] as unknown as { id: string }[]).some(x => x.id === rec.id)
   const quickAdd = () => { const s = sortDump(quick); if (s.length) { fileSorted(s); setToast(`filed ${s.length} ✨`); setQuick('') } }
 
   const hide = (v: boolean) => update(x => { x.sideHidden = v })
@@ -113,12 +116,14 @@ export default function App() {
     <main className="main">
       <div className="top">
         {d.sideHidden && <button className="side-show" onClick={() => hide(false)} title="Show sidebar (Ctrl+\)" aria-label="Show sidebar">☰</button>}
-        {page === 'today' && <div className="hello"><h1>{greeting()}{d.name ? ', ' + d.name : ''} ♡</h1><p>{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })} · somewhere between a daydream and a computer screen</p></div>}
+        {page === 'today' && !showRec && <div className="hello"><h1>{greeting()}{d.name ? ', ' + d.name : ''} ♡</h1><p>{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })} · somewhere between a daydream and a computer screen</p></div>}
         <div className="grow" />
         <div className="quick glass"><span>💭</span><input value={quick} onChange={e => setQuick(e.target.value)} onKeyDown={e => e.key === 'Enter' && quickAdd()} placeholder="dump a thought… (Ctrl+Space from anywhere)" aria-label="Quick brain dump" /><button className="btn" onClick={quickAdd}>add</button></div>
         <ThemePicker go={go} />
       </div>
 
+      {showRec && <RecordPage go={go} />}
+      {!showRec && <>
       {page === 'today' && <Today go={go} onToast={setToast} />}
       {page === 'dump' && <Dump onToast={setToast} />}
       {page === 'tasks' && <Tasks />}
@@ -146,7 +151,8 @@ export default function App() {
       {cur.soon && <Page title={`${cur.emoji} ${cur.label}`} sub="coming in the next HQ update">
         <Card className="soon-card" title=""><big>{cur.emoji}</big><p>This room is still being decorated. It will have:</p><ul>{cur.soon.map(s => <li key={s}>{s}</li>)}</ul></Card>
       </Page>}
-      {page === 'today' && <p className="quote">“dream in pixels, create without limits.” 🎀</p>}
+      </>}
+      {!showRec && page === 'today' && <p className="quote">“dream in pixels, create without limits.” 🎀</p>}
     </main>
     {!(page === 'studio' && draft) && worn.stickers?.map((s, i) => <img key={i} className={'sticker ' + (s.x === undefined ? s.corner : 'free')} src={imageUrl(s.img)} style={stickerStyle(s)} alt="" />)}
     {toast && <div className="toast" role="status">{toast}</div>}

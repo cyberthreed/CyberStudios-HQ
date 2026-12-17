@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { daysUntil, niceDate, uid, update, useData, type Release } from '../store'
 import { Card, Page } from '../ui'
+import { openRecord } from '../record'
 
 export function Countdown({ r }: { r: Release }) {
   if (r.done) return <div className="count">✓<small>OUT</small></div>
@@ -30,7 +31,7 @@ export default function Releases() {
       </div>
       {list.length ? list.map(r => <div key={r.id} className="rel" style={r.done ? { opacity: .6 } : undefined}>
         <Countdown r={r} />
-        <div className="grow"><b>{r.name}</b><br /><span className="scope">{r.date ? niceDate(r.date) : 'no date yet'}{r.info && ' · ' + r.info}</span></div>
+        <div className="grow clicky" onClick={() => openRecord('releases', r.id)}><b>{r.name}</b><br /><span className="scope">{r.date ? niceDate(r.date) : 'no date yet'}{r.info && ' · ' + r.info}</span></div>
         <input className="field" type="date" value={r.date || ''} onChange={e => set(r.id, x => { x.date = e.target.value || undefined })} aria-label="Date" />
         <button className="btn ghost" onClick={() => set(r.id, x => { x.done = !x.done })}>{r.done ? 'not out yet' : 'mark released'}</button>
         <button className="x" aria-label="Remove" onClick={() => update(x => { x.releases = x.releases.filter(y => y.id !== r.id) })}>✕</button>

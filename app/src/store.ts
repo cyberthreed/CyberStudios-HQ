@@ -5,11 +5,11 @@ import { addDays, ymd, type Priority } from './dates'
 import type { ThemeDef } from './themes'
 export { addDays, ymd, type Priority }
 export type Kind = 'personal' | 'release' | 'dev' | 'social'
-export type Task = { id: string; title: string; done: boolean; due?: string; time?: string; priority: Priority; scope?: string; notified?: boolean; created: string }
+export type Task = { id: string; page?: string; title: string; done: boolean; due?: string; time?: string; priority: Priority; scope?: string; notified?: boolean; created: string }
 export type CalEvent = { id: string; title: string; date: string; time?: string; kind: Kind; notified?: boolean; meeting?: boolean; notes?: string }
 export type Release = { id: string; name: string; date?: string; info: string; done: boolean }
 export type GoalArea = 'School' | 'Personal' | 'Life'
-export type Goal = { id: string; area: GoalArea; title: string; done: boolean }
+export type Goal = { id: string; page?: string; area: GoalArea; title: string; done: boolean }
 export type IdeaTag = 'project idea' | 'business idea' | 'tech idea' | 'life idea' | 'hobby idea'
 export type IdeaStatus = 'fragment' | 'concept' | 'developing' | 'testing' | 'verifying' | 'completed' | 'holding' | 'discontinued'
 export type Idea = { id: string; name: string; description: string; tag: IdeaTag; stars: number; status: IdeaStatus; featured: boolean; review?: string; created: string }
@@ -23,17 +23,17 @@ export type Post = { id: string; title: string; date?: string; time?: string; st
 export type ProjectStatus = 'concept' | 'prototype' | 'in development' | 'beta' | 'live' | 'paused'
 export type Project = { id: string; emoji: string; name: string; status: ProjectStatus; platform: string; launch?: string; build: string; link?: string; notes: string }
 export type FeatureStatus = 'backlog' | 'planned' | 'doing' | 'done'
-export type Feature = { id: string; project?: string; title: string; status: FeatureStatus; priority: Priority; sprint?: string }
+export type Feature = { id: string; page?: string; project?: string; title: string; status: FeatureStatus; priority: Priority; sprint?: string }
 export type BugSeverity = 'low' | 'medium' | 'high' | 'critical'
 export type BugStatus = 'open' | 'fixing' | 'testing' | 'fixed' | "won't fix"
 export type Bug = { id: string; project?: string; title: string; severity: BugSeverity; status: BugStatus; found: string; notes: string }
-export type Sprint = { id: string; name: string; start: string; end: string; goal: string }
+export type Sprint = { id: string; page?: string; name: string; start: string; end: string; goal: string }
 export type BriefItem = { id: string; text: string; done: boolean }
 export type Brief = { id: string; project?: string; number?: number; date: string; title: string; summary: string; body: string; link: string; checklist: BriefItem[]; next: string; read: boolean }
 export type Mate = { id: string; name: string; role: string; contact: string; notes: string }
 
 // ---- Social ----
-export type Platform = { id: string; name: string; handle: string; link: string; goal: string }
+export type Platform = { id: string; page?: string; name: string; handle: string; link: string; goal: string }
 export type BrandItem = { id: string; kind: 'color' | 'font' | 'vibe' | 'rule'; value: string; note: string }
 export type Copy = { id: string; title: string; text: string; tag: string }
 
@@ -48,10 +48,10 @@ export type BlogPost = {
 
 // ---- Shop ----
 export type ProductStatus = 'idea' | 'making' | 'listed' | 'sold out' | 'retired'
-export type Product = { id: string; name: string; store: string; price: number; status: ProductStatus; stock?: number; link: string }
+export type Product = { id: string; page?: string; name: string; store: string; price: number; status: ProductStatus; stock?: number; link: string }
 export type Store = { id: string; name: string; link: string; notes: string }
 export type Client = { id: string; name: string; contact: string; notes: string }
-export type Invoice = { id: string; client: string; what: string; amount: number; date: string; due?: string; paid: boolean }
+export type Invoice = { id: string; page?: string; client: string; what: string; amount: number; date: string; due?: string; paid: boolean }
 export type Okr = { id: string; objective: string; quarter: string; results: { id: string; text: string; progress: number }[] }
 
 // ---- Money ----
@@ -62,7 +62,7 @@ export type Budget = { id: string; category: string; amount: number }
 // ---- Me ----
 export type CycleDay = { flow?: 'spotting' | 'light' | 'medium' | 'heavy'; symptoms: string[]; note: string }
 export type BookStatus = 'want to read' | 'reading' | 'finished' | 'dropped'
-export type Reading = { id: string; title: string; author: string; status: BookStatus; pages: number; page: number; started?: string; finished?: string; rating: number; log: Record<string, number> }
+export type Reading = { id: string; notes?: string; title: string; author: string; status: BookStatus; pages: number; page: number; started?: string; finished?: string; rating: number; log: Record<string, number> }
 export type Note = { id: string; title: string; body: string; color: string; pinned: boolean; sticky: boolean; updated: string }
 /** A theme id: one of the built-in themes or one you made in Theme Studio. */
 export type Theme = string
@@ -135,7 +135,10 @@ const fill = (d: Partial<Data> | null): Data => ({ ...blank(), ...(d || {}) })
 
 export async function boot() {
   try {
-    data = fill(native ? await native.load() : JSON.parse(localStorage.getItem(KEY) || 'null'))
+    let saved = native ? await native.load() : JSON.parse(localStorage.getItem(KEY) || 'null')
+    // Dev preview in a browser: start from a read-only copy of this computer's HQ data (see vite.config.ts).
+    if (!native && !saved && (import.meta as unknown as { env: { DEV: boolean } }).env.DEV) saved = await fetch('/__hq-dev-data').then(r => r.json()).catch(() => null)
+    data = fill(saved)
   } catch { data = blank() }
   ready = true
   native?.onChanged(next => { data = fill(next); emit() })

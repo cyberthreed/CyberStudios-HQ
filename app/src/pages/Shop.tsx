@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { addDays, daysUntil, money, niceDate, niceTime, rows, todayKey, uid, update, useData, ymd, type CalEvent, type Client, type Invoice, type Product, type ProductStatus, type Store } from '../store'
 import { AddLine, Card, Page, Sheet, Tabs, useTab, type Col } from '../ui'
+import { openRecord } from '../record'
 
 const PRODUCT_STATUSES: ProductStatus[] = ['idea', 'making', 'listed', 'sold out', 'retired']
 
@@ -22,12 +23,12 @@ export default function Shop({ go }: { go: (p: string) => void }) {
         <Sheet<Product> rows={d.products} rowClass={p => p.status === 'retired' ? 'muted' : ''}
           cols={[{ key: 'name', label: 'product', width: '26%' }, { key: 'store', label: 'store', type: 'select', options: storeOpts }, { key: 'price', label: `price (${cur})`, type: 'number', width: 100 },
             { key: 'stock', label: 'stock', type: 'number', width: 80 }, { key: 'status', label: 'status', type: 'select', options: PRODUCT_STATUSES }, { key: 'link', label: 'link', type: 'link' }] as Col<Product>[]}
-          onSet={(id, p) => rows.set('products', id, p)} onRemove={id => rows.remove('products', id)} empty="no products yet" />
+          onOpen={id => openRecord('products', id)} onSet={(id, p) => rows.set('products', id, p)} onRemove={id => rows.remove('products', id)} empty="no products yet" />
       </Card>
       <Card className="s12" title="🏪 stores" extra={<small>Etsy, Gumroad, your own site…</small>}>
         <AddLine placeholder="store name…" onAdd={name => rows.add('stores', { id: uid(), name, link: '', notes: '' }, false)} />
         <Sheet<Store> rows={d.stores} cols={[{ key: 'name', label: 'store' }, { key: 'link', label: 'link', type: 'link' }, { key: 'notes', label: 'notes', width: '40%' }]}
-          onSet={(id, p) => rows.set('stores', id, p)} onRemove={id => rows.remove('stores', id)} empty="no stores yet" />
+          onOpen={id => openRecord('stores', id)} onSet={(id, p) => rows.set('stores', id, p)} onRemove={id => rows.remove('stores', id)} empty="no stores yet" />
       </Card>
     </div>}
 
@@ -39,7 +40,7 @@ export default function Shop({ go }: { go: (p: string) => void }) {
           <div className="stat"><b>{money(d.invoices.filter(i => i.paid && i.date.slice(0, 4) === todayKey().slice(0, 4)).reduce((n, i) => n + i.amount, 0), cur)}</b><small>paid this year</small></div>
         </div>
         <AddLine placeholder="what's the invoice for?" onAdd={what => rows.add('invoices', { id: uid(), client: d.clients[0]?.name || '', what, amount: 0, date: todayKey(), due: ymd(addDays(new Date(), 14)), paid: false })} />
-        <Sheet<Invoice> rows={[...d.invoices].sort((a, b) => Number(a.paid) - Number(b.paid) || (a.due || '').localeCompare(b.due || ''))}
+        <Sheet<Invoice> onOpen={id => openRecord('invoices', id)} rows={[...d.invoices].sort((a, b) => Number(a.paid) - Number(b.paid) || (a.due || '').localeCompare(b.due || ''))}
           rowClass={i => i.paid ? 'muted' : i.due && daysUntil(i.due) < 0 ? 'late' : ''}
           cols={[{ key: 'what', label: 'for', width: '26%' }, { key: 'client', label: 'client', type: 'select', options: [['', '—'], ...d.clients.map(c => [c.name, c.name] as [string, string])] },
             { key: 'amount', label: `amount (${cur})`, type: 'number', width: 110 }, { key: 'date', label: 'sent', type: 'date' }, { key: 'due', label: 'due', type: 'date' }, { key: 'paid', label: 'paid', type: 'check', width: 50 }] as Col<Invoice>[]}
@@ -53,7 +54,7 @@ export default function Shop({ go }: { go: (p: string) => void }) {
       <Card className="s12" title="🤝 clients">
         <AddLine placeholder="client name…" onAdd={name => rows.add('clients', { id: uid(), name, contact: '', notes: '' }, false)} />
         <Sheet<Client> rows={d.clients} cols={[{ key: 'name', label: 'client' }, { key: 'contact', label: 'contact' }, { key: 'notes', label: 'notes', type: 'long', width: '45%' }]}
-          onSet={(id, p) => rows.set('clients', id, p)} onRemove={id => rows.remove('clients', id)} empty="no clients yet" />
+          onOpen={id => openRecord('clients', id)} onSet={(id, p) => rows.set('clients', id, p)} onRemove={id => rows.remove('clients', id)} empty="no clients yet" />
       </Card>
     </div>}
 
