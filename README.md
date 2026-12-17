@@ -59,7 +59,7 @@ No account. No cloud. No subscription.
 | 🗓️ | **Week & Calendar** | Events, tasks, releases, posts and meetings by day. |
 | 🎯 | **Goals** | Three checklists for the big stuff. |
 | 🍨 | **Projects** | Every project with status, platform, target launch, build and a pipeline board. |
-| 🐛 | **Features, Bugs & Sprints** | Feature board, bug tracker, sprints with progress, and your team. |
+| 🐛 | **Features, Bugs & Sprints** | Feature board, bug tracker, sprints with progress, your team, and research briefs with a reader, checklists and unread dots. |
 | 🚀 | **Upcoming Releases** | Countdowns to every drop. |
 | 💡 | **Idea Bank** | Tags, stars, statuses and review dates. |
 | 💌 | **Social Studio** | Posting diary, idea jar, postbox, platforms, brand wardrobe and a copy library. |

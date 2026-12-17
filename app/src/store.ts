@@ -28,6 +28,8 @@ export type BugSeverity = 'low' | 'medium' | 'high' | 'critical'
 export type BugStatus = 'open' | 'fixing' | 'testing' | 'fixed' | "won't fix"
 export type Bug = { id: string; project?: string; title: string; severity: BugSeverity; status: BugStatus; found: string; notes: string }
 export type Sprint = { id: string; name: string; start: string; end: string; goal: string }
+export type BriefItem = { id: string; text: string; done: boolean }
+export type Brief = { id: string; project?: string; number?: number; date: string; title: string; summary: string; body: string; link: string; checklist: BriefItem[]; next: string; read: boolean }
 export type Mate = { id: string; name: string; role: string; contact: string; notes: string }
 
 // ---- Social ----
@@ -86,7 +88,7 @@ export type Data = {
   /** What the sidebar calls your HQ, and the little line under it. */
   hqName?: string; hqTagline?: string
   customThemes?: ThemeDef[]
-  projects: Project[]; features: Feature[]; bugs: Bug[]; sprints: Sprint[]; team: Mate[]
+  projects: Project[]; features: Feature[]; bugs: Bug[]; sprints: Sprint[]; team: Mate[]; briefs: Brief[]
   platforms: Platform[]; brand: BrandItem[]; copies: Copy[]
   blog: BlogPost[]
   products: Product[]; stores: Store[]; clients: Client[]; invoices: Invoice[]; okrs: Okr[]
@@ -102,7 +104,7 @@ export const blank = (): Data => ({
   tasks: [], events: [], releases: [], goals: [], ideas: [], routines: [], groceries: [], posts: [],
   scopes: ['Coding', 'Art', 'Business', 'Social', 'Personal'],
   water: {}, waterGoal: 8, mood: {}, dumpDraft: '',
-  projects: [], features: [], bugs: [], sprints: [], team: [],
+  projects: [], features: [], bugs: [], sprints: [], team: [], briefs: [],
   platforms: [], brand: [], copies: [],
   blog: [],
   products: [], stores: [], clients: [], invoices: [], okrs: [],

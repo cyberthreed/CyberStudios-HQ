@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { daysUntil, niceDate, parseYmd, rows, todayKey, uid, useData, type Bug, type BugSeverity, type BugStatus, type Feature, type FeatureStatus, type Mate, type Priority } from '../store'
+import Briefs from './Briefs'
 import { AddLine, Card, Page, Pri, PRIORITIES, Sheet, Tabs, useTab, type Col } from '../ui'
 
 const LANES: [FeatureStatus, string][] = [['backlog', '📥 backlog'], ['planned', '📝 planned'], ['doing', '🛠️ doing'], ['done', '✅ done']]
@@ -9,7 +10,7 @@ const BUG_STATUSES: BugStatus[] = ['open', 'fixing', 'testing', 'fixed', "won't 
 /** Features, Bugs & Sprints: the dev side of every project. */
 export default function Dev() {
   const d = useData()
-  const [tab, setTab] = useTab<'features' | 'bugs' | 'sprints' | 'team'>('dev', 'features')
+  const [tab, setTab] = useTab<'features' | 'bugs' | 'sprints' | 'team' | 'briefs'>('dev', 'features')
   const [project, setProject] = useState('')
   const projOpts: [string, string][] = [['', 'no project'], ...d.projects.map(p => [p.id, p.emoji + ' ' + p.name] as [string, string])]
   const pick = <select className="field" value={project} onChange={e => setProject(e.target.value)} aria-label="Project">
@@ -18,7 +19,7 @@ export default function Dev() {
   const openBugs = d.bugs.filter(b => b.status !== 'fixed' && b.status !== "won't fix")
 
   return <Page title="🐛 Features, Bugs & Sprints" sub={`${d.features.filter(f => f.status !== 'done').length} features to build · ${openBugs.length} open bugs`}
-    right={<Tabs tabs={[['features', '✨ features'], ['bugs', '🐛 bugs & QA'], ['sprints', '🏁 sprints'], ['team', '🤝 team']]} value={tab} set={setTab} />}>
+    right={<Tabs tabs={[['features', '✨ features'], ['bugs', '🐛 bugs & QA'], ['sprints', '🏁 sprints'], ['team', '🤝 team'], ['briefs', '📡 briefs' + (d.briefs.some(b => !b.read) ? ` (${d.briefs.filter(b => !b.read).length})` : '')]]} value={tab} set={setTab} />}>
     {tab === 'features' && <Features project={project} pick={pick} inProj={inProj} projOpts={projOpts} />}
     {tab === 'bugs' && <div className="grid">
       <Card className="s12" title="🐛 bugs & QA" extra={<span className="row" style={{ marginLeft: 'auto' }}>{pick}</span>}>
@@ -33,6 +34,7 @@ export default function Dev() {
           onSet={(id, p) => rows.set('bugs', id, p)} onRemove={id => rows.remove('bugs', id)} empty="no bugs logged. suspicious… 👀" />
       </Card></div>}
     {tab === 'sprints' && <Sprints />}
+    {tab === 'briefs' && <Briefs project={project} pick={pick} />}
     {tab === 'team' && <div className="grid"><Card className="s12" title="🤝 team & partners">
       <AddLine placeholder="name of a teammate, partner or collaborator…" onAdd={name => rows.add('team', { id: uid(), name, role: '', contact: '', notes: '' }, false)} />
       <Sheet<Mate> rows={d.team} cols={[{ key: 'name', label: 'name' }, { key: 'role', label: 'role', placeholder: 'art, code, music…' }, { key: 'contact', label: 'contact', placeholder: 'discord, email…' }, { key: 'notes', label: 'notes', type: 'long', width: '35%' }]}
